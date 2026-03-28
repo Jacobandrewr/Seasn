@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seasn — Stop the Bleed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg: #0a0a08;
+  --bg2: #111110;
+  --bg3: #1a1a18;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0ede6;
+  --text2: #9a9690;
+  --text3: #5a5752;
+  --green: #22c97a;
+  --green-dim: rgba(34,201,122,0.12);
+  --red: #e84444;
+  --red-dim: rgba(232,68,68,0.1);
+  --amber: #f0a020;
+  --amber-dim: rgba(240,160,32,0.1);
+  --accent: #c8f060;
+  --accent-dim: rgba(200,240,96,0.08);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ── NOISE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0.4;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 20px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  background: rgba(10,10,8,0.85);
+  backdrop-filter: blur(16px);
+}
+
+.nav-logo {
+  font-family: 'Instrument Serif', serif;
+  font-size: 22px;
+  color: var(--accent);
+  letter-spacing: -0.02em;
+}
+
+.nav-links {
+  display: flex;
+  gap: 32px;
+  list-style: none;
+}
+
+.nav-links a {
+  color: var(--text2);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 400;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover { color: var(--text); }
+
+.nav-cta {
+  background: var(--accent);
+  color: #0a0a08;
+  border: none;
+  padding: 10px 22px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: opacity 0.2s;
+}
+
+.nav-cta:hover { opacity: 0.88; }
+
+/* ── SECTIONS ── */
+section { padding: 120px 48px; max-width: 1140px; margin: 0 auto; }
+
+/* ── HERO ── */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 140px;
+  max-width: 100%;
+  padding-left: 48px;
+  padding-right: 48px;
+}
+
+.hero-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--accent);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hero-eyebrow::before {
+  content: '';
+  display: block;
+  width: 32px;
+  height: 1px;
+  background: var(--accent);
+}
+
+.hero-headline {
+  font-family: 'Instrument Serif', serif;
+  font-size: clamp(56px, 8vw, 110px);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  margin-bottom: 32px;
+  max-width: 900px;
+}
+
+.hero-headline em {
+  font-style: italic;
+  color: var(--red);
+}
+
+.hero-sub {
+  font-size: 19px;
+  color: var(--text2);
+  max-width: 580px;
+  line-height: 1.6;
+  margin-bottom: 48px;
+  font-weight: 300;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  overflow: hidden;
+  max-width: 680px;
+  margin-bottom: 48px;
+}
+
+.hero-stat {
+  flex: 1;
+  padding: 24px 28px;
+  border-right: 1px solid var(--border);
+}
+
+.hero-stat:last-child { border-right: none; }
+
+.hero-stat-num {
+  font-family: 'Instrument Serif', serif;
+  font-size: 42px;
+  line-height: 1;
+  margin-bottom: 6px;
+  color: var(--red);
+}
+
+.hero-stat-label {
+  font-size: 13px;
+  color: var(--text3);
+  line-height: 1.4;
+}
+
+.hero-buttons { display: flex; gap: 14px; flex-wrap: wrap; }
+
+.btn-primary {
+  background: var(--accent);
+  color: #0a0a08;
+  border: none;
+  padding: 14px 28px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  text-decoration: none;
+  transition: opacity 0.2s;
+  display: inline-block;
+}
+
+.btn-primary:hover { opacity: 0.88; }
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border2);
+  padding: 14px 28px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 400;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  text-decoration: none;
+  transition: border-color 0.2s, color 0.2s;
+  display: inline-block;
+}
+
+.btn-secondary:hover { border-color: var(--text2); }
+
+/* ── SECTION LABELS ── */
+.section-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-label::before {
+  content: '';
+  display: block;
+  width: 20px;
+  height: 1px;
+  background: var(--text3);
+}
+
+.section-title {
+  font-family: 'Instrument Serif', serif;
+  font-size: clamp(36px, 5vw, 58px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-bottom: 18px;
+}
+
+.section-sub {
+  font-size: 17px;
+  color: var(--text2);
+  max-width: 600px;
+  line-height: 1.65;
+  font-weight: 300;
+  margin-bottom: 60px;
+}
+
+/* ── BLEED SECTION ── */
+.bleed-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  background: var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 48px;
+}
+
+.bleed-card {
+  background: var(--bg2);
+  padding: 36px 32px;
+}
+
+.bleed-card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  font-size: 18px;
+}
+
+.bleed-card-icon.red { background: var(--red-dim); }
+.bleed-card-icon.amber { background: var(--amber-dim); }
+
+.bleed-num {
+  font-family: 'Instrument Serif', serif;
+  font-size: 52px;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.bleed-num.red { color: var(--red); }
+.bleed-num.amber { color: var(--amber); }
+
+.bleed-desc {
+  font-size: 14px;
+  color: var(--text2);
+  line-height: 1.6;
+  margin-top: 8px;
+}
+
+.bleed-title {
+  font-size: 16px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+/* ── WASTE METER ── */
+.waste-visual {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 36px;
+  margin-bottom: 48px;
+}
+
+.waste-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.waste-bar-track {
+  width: 100%;
+  height: 10px;
+  background: var(--bg3);
+  border-radius: 5px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.waste-bar-fill {
+  height: 100%;
+  border-radius: 5px;
+  transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.waste-annotation {
+  font-size: 12px;
+  color: var(--text3);
+}
+
+/* ── HOW IT WORKS ── */
+.how-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  background: var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.how-card {
+  background: var(--bg2);
+  padding: 36px 28px;
+}
+
+.how-step {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 0.1em;
+  margin-bottom: 20px;
+}
+
+.how-card-title {
+  font-size: 18px;
+  font-weight: 500;
+  margin-bottom: 12px;
+  line-height: 1.3;
+}
+
+.how-card-body {
+  font-size: 14px;
+  color: var(--text2);
+  line-height: 1.65;
+}
+
+.how-signals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.signal-pill {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--border2);
+  color: var(--text2);
+}
+
+.signal-pill.active {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ── COMPARISON TABLE ── */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.compare-table th {
+  background: var(--bg2);
+  padding: 16px 20px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text2);
+  border-bottom: 1px solid var(--border);
+}
+
+.compare-table th.us {
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.compare-table td {
+  padding: 14px 20px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text2);
+}
+
+.compare-table td.feature-name {
+  font-weight: 500;
+  color: var(--text);
+}
+
+.compare-table td.us-col {
+  background: var(--accent-dim);
+}
+
+.compare-table tr:last-child td { border-bottom: none; }
+
+.dot-yes { color: var(--green); font-size: 16px; }
+.dot-no { color: var(--text3); font-size: 16px; }
+.dot-partial { color: var(--amber); font-size: 16px; }
+
+/* ── ROI CALC ── */
+.roi-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.roi-inputs {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 32px;
+}
+
+.roi-input-group {
+  margin-bottom: 24px;
+}
+
+.roi-input-label {
+  font-size: 13px;
+  color: var(--text2);
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.roi-input-val {
+  font-family: 'DM Mono', monospace;
+  color: var(--accent);
+}
+
+input[type=range] {
+  width: 100%;
+  -webkit-appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bg3);
+  outline: none;
+}
+
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+}
+
+.roi-output {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 32px;
+}
+
+.roi-big {
+  font-family: 'Instrument Serif', serif;
+  font-size: 64px;
+  line-height: 1;
+  color: var(--green);
+  margin: 16px 0 8px;
+}
+
+.roi-label { font-size: 13px; color: var(--text3); }
+
+.roi-breakdown {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.roi-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.roi-row:last-child { border-bottom: none; }
+
+.roi-row-label { color: var(--text2); }
+.roi-row-val { font-family: 'DM Mono', monospace; font-size: 13px; }
+.roi-row-val.pos { color: var(--green); }
+.roi-row-val.neg { color: var(--red); }
+.roi-row-val.neutral { color: var(--text); }
+
+/* ── PRICING ── */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.pricing-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.2s;
+}
+
+.pricing-card:hover { border-color: var(--border2); }
+
+.pricing-card.featured {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.pricing-badge {
+  display: inline-block;
+  background: var(--accent);
+  color: #0a0a08;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-bottom: 12px;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.06em;
+}
+
+.pricing-tier { font-size: 13px; color: var(--text3); margin-bottom: 6px; }
+
+.pricing-num {
+  font-family: 'Instrument Serif', serif;
+  font-size: 52px;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.pricing-period { font-size: 13px; color: var(--text3); margin-bottom: 24px; }
+
+.pricing-features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  margin-bottom: 28px;
+}
+
+.pricing-features li {
+  font-size: 14px;
+  color: var(--text2);
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.pricing-features li::before {
+  content: '→';
+  color: var(--accent);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.pricing-cta {
+  display: block;
+  text-align: center;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid var(--border2);
+  color: var(--text);
+  background: transparent;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.2s;
+}
+
+.pricing-card.featured .pricing-cta {
+  background: var(--accent);
+  color: #0a0a08;
+  border-color: var(--accent);
+}
+
+/* ── ROADMAP ── */
+.roadmap {
+  position: relative;
+  padding-left: 32px;
+}
+
+.roadmap::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: var(--border2);
+}
+
+.roadmap-item {
+  position: relative;
+  padding: 0 0 40px 32px;
+}
+
+.roadmap-item::before {
+  content: '';
+  position: absolute;
+  left: -26px;
+  top: 7px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--border2);
+  background: var(--bg);
+}
+
+.roadmap-item.done::before {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.roadmap-item.active::before {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-dim);
+}
+
+.roadmap-date {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+
+.roadmap-title {
+  font-size: 17px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.roadmap-body {
+  font-size: 14px;
+  color: var(--text2);
+  line-height: 1.6;
+}
+
+.roadmap-metrics {
+  display: flex;
+  gap: 20px;
+  margin-top: 10px;
+}
+
+.roadmap-metric {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+/* ── ASK / CLOSING ── */
+#ask {
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  max-width: 100%;
+  padding-left: 48px;
+  padding-right: 48px;
+}
+
+#ask-inner {
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+.ask-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+}
+
+.ask-left .section-title { font-size: clamp(40px, 5vw, 64px); }
+
+.fund-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.fund-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.fund-bar-wrap {
+  flex: 1;
+  height: 6px;
+  background: var(--bg3);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.fund-bar {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+  transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fund-pct {
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  color: var(--accent);
+  min-width: 36px;
+}
+
+.fund-label { font-size: 13px; color: var(--text2); }
+
+/* ── FOOTER ── */
+footer {
+  padding: 40px 48px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-logo {
+  font-family: 'Instrument Serif', serif;
+  font-size: 20px;
+  color: var(--accent);
+}
+
+.footer-copy {
+  font-size: 13px;
+  color: var(--text3);
+}
+
+/* ── REVENUE CHART AREA ── */
+#revenueSection {
+  padding-bottom: 0;
+}
+
+.chart-wrap {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 32px;
+  margin-top: 8px;
+}
+
+.chart-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 28px;
+}
+
+.chart-metric {
+  padding: 20px 24px;
+  border-right: 1px solid var(--border);
+}
+
+.chart-metric:last-child { border-right: none; }
+
+.chart-metric-num {
+  font-family: 'Instrument Serif', serif;
+  font-size: 32px;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.chart-metric-label {
+  font-size: 12px;
+  color: var(--text3);
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-up {
+  opacity: 0;
+  animation: fadeUp 0.7s ease forwards;
+}
+
+.fade-up-1 { animation-delay: 0.1s; }
+.fade-up-2 { animation-delay: 0.25s; }
+.fade-up-3 { animation-delay: 0.4s; }
+.fade-up-4 { animation-delay: 0.55s; }
+.fade-up-5 { animation-delay: 0.7s; }
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.cursor {
+  display: inline-block;
+  width: 3px;
+  height: 0.85em;
+  background: var(--red);
+  vertical-align: middle;
+  margin-left: 4px;
+  animation: blink 1s step-end infinite;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  nav { padding: 16px 20px; }
+  .nav-links { display: none; }
+  section { padding: 80px 20px; }
+  #hero { padding: 120px 20px 80px; }
+  #ask { padding: 80px 20px; }
+  footer { padding: 32px 20px; flex-direction: column; gap: 12px; }
+  .bleed-grid { grid-template-columns: 1fr; }
+  .how-grid { grid-template-columns: 1fr; }
+  .roi-layout { grid-template-columns: 1fr; }
+  .pricing-grid { grid-template-columns: 1fr; }
+  .ask-grid { grid-template-columns: 1fr; gap: 40px; }
+  .chart-metrics { grid-template-columns: 1fr 1fr; }
+  .hero-stats { flex-direction: column; }
+  .hero-stat { border-right: none; border-bottom: 1px solid var(--border); }
+  .hero-stat:last-child { border-bottom: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Seasn</div>
+  <ul class="nav-links">
+    <li><a href="#problem">The Problem</a></li>
+    <li><a href="#solution">Solution</a></li>
+    <li><a href="#roi">ROI</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#ask">Invest</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('ask').scrollIntoView({behavior:'smooth'})">Request a Demo</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-eyebrow fade-up fade-up-1">Investor Pitch · San Marcos, TX · 2026</div>
+  <h1 class="hero-headline fade-up fade-up-2">
+    Restaurants are <em>bleeding</em><span class="cursor"></span><br>and no one is watching
+  </h1>
+  <p class="hero-sub fade-up fade-up-3">Seasn is the first inventory intelligence system built for seasonal markets — using academic calendars, local events, and weather to predict demand before it happens, not after food hits the trash.</p>
+
+  <div class="hero-stats fade-up fade-up-4">
+    <div class="hero-stat">
+      <div class="hero-stat-num">21%</div>
+      <div class="hero-stat-label">of all food purchased is thrown away by the average restaurant</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">$3,500</div>
+      <div class="hero-stat-label">wasted per month at a typical 50-seat independent restaurant</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">$162B</div>
+      <div class="hero-stat-label">in food wasted annually across the US food industry</div>
+    </div>
+  </div>
+
+  <div class="hero-buttons fade-up fade-up-5">
+    <a href="#roi" class="btn-primary">Calculate your savings</a>
+    <a href="#solution" class="btn-secondary">See how it works →</a>
+  </div>
+</section>
+
+<!-- PROBLEM: THE BLEED -->
+<section id="problem" style="padding-top:0;">
+  <div class="section-label">01 — The problem</div>
+  <h2 class="section-title">Two silent leaks draining every location</h2>
+  <p class="section-sub">Labor inefficiency and inventory waste compound each other. Most operators feel the pain. Almost none can quantify it — until they see the numbers.</p>
+
+  <div class="bleed-grid">
+    <div class="bleed-card">
+      <div class="bleed-card-icon red">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e84444" stroke-width="2"><path d="M3 3h18M3 9h18M3 15h18M3 21h18"/></svg>
+      </div>
+      <div class="bleed-num red">$3,500</div>
+      <div class="bleed-title">Monthly inventory waste</div>
+      <div class="bleed-desc">Food ordered based on last week's guesses — without knowing that finals week is coming, campus empties, and half that produce spoils before it's touched. One slow week destroys a month's margin.</div>
+    </div>
+    <div class="bleed-card">
+      <div class="bleed-card-icon amber">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f0a020" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <div class="bleed-num amber">$2,100</div>
+      <div class="bleed-title">Monthly labor inefficiency</div>
+      <div class="bleed-desc">Full staff scheduled on dead Tuesday nights. Skeleton crew on Homecoming Saturday. No system tells managers that next weekend's demand will be double — until they're turning customers away.</div>
+    </div>
+    <div class="bleed-card">
+      <div class="bleed-card-icon red">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e84444" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      </div>
+      <div class="bleed-num red">Tape</div>
+      <div class="bleed-title">Current expiration system</div>
+      <div class="bleed-desc">The industry standard for tracking food expiration in 2025 is masking tape and a sharpie marker. No alert when something is about to expire. No flag when demand won't consume it in time. Items expire invisibly.</div>
+    </div>
+    <div class="bleed-card">
+      <div class="bleed-card-icon amber">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f0a020" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      </div>
+      <div class="bleed-num amber">0</div>
+      <div class="bleed-title">Tools that know your market</div>
+      <div class="bleed-desc">MarketMan, 7shifts, Deputy — every inventory and scheduling tool on the market forecasts from past sales data alone. None of them know that Texas State's 38,000 students leave in May and come back in September. That blind spot is your loss.</div>
+    </div>
+  </div>
+
+  <!-- WASTE VISUALIZATION -->
+  <div class="waste-visual">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:28px; flex-wrap:wrap; gap:16px;">
+      <div>
+        <div style="font-size:13px; color:var(--text3); margin-bottom:6px;">Where a typical San Marcos restaurant's food dollar goes</div>
+        <div style="font-size:22px; font-weight:500;">$10,000 in food spend this month</div>
+      </div>
+      <div style="font-family:'DM Mono',monospace; font-size:12px; color:var(--text3);">Before Seasn · 50-seat location</div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:16px;">
+      <div>
+        <div class="waste-label-row">
+          <span style="font-size:14px; font-weight:500;">Sold — food that reached a customer</span>
+          <span style="font-family:'DM Mono',monospace; font-size:13px; color:var(--green);">$7,900 · 79%</span>
+        </div>
+        <div class="waste-bar-track"><div class="waste-bar-fill" style="width:79%; background:var(--green);"></div></div>
+      </div>
+      <div>
+        <div class="waste-label-row">
+          <span style="font-size:14px; font-weight:500;">Over-ordered — bought but never needed</span>
+          <span style="font-family:'DM Mono',monospace; font-size:13px; color:var(--amber);">$1,200 · 12%</span>
+        </div>
+        <div class="waste-bar-track"><div class="waste-bar-fill" style="width:12%; background:var(--amber);"></div></div>
+        <div class="waste-annotation">Ordered based on last week's demand. Next week was finals. Campus emptied. Nobody adjusted the order.</div>
+      </div>
+      <div>
+        <div class="waste-label-row">
+          <span style="font-size:14px; font-weight:500;">Expired — ordered correctly, but spoiled</span>
+          <span style="font-family:'DM Mono',monospace; font-size:13px; color:var(--red);">$900 · 9%</span>
+        </div>
+        <div class="waste-bar-track"><div class="waste-bar-fill" style="width:9%; background:var(--red);"></div></div>
+        <div class="waste-annotation">No system flagged that the lettuce received Monday would expire Thursday — the same day demand dropped 40%.</div>
+      </div>
+    </div>
+
+    <div style="margin-top:24px; padding:20px; background:var(--bg3); border-radius:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+      <div style="font-size:15px; font-weight:500;">Total preventable loss this month</div>
+      <div style="font-family:'Instrument Serif',serif; font-size:36px; color:var(--red);">$2,100 <span style="font-size:16px; color:var(--text3); font-family:'DM Sans',sans-serif;">→ $25,200/year</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section id="solution">
+  <div class="section-label">02 — The solution</div>
+  <h2 class="section-title">Seasn knows what's coming before it arrives</h2>
+  <p class="section-sub">We built the layer that no scheduling or inventory tool has — a context engine that reads your market, not just your past. The result is order quantities and staffing levels that actually match demand.</p>
+
+  <div class="how-grid" style="margin-bottom:40px;">
+    <div class="how-card">
+      <div class="how-step">STEP 01</div>
+      <div class="how-card-title">We read four signals your competitors ignore</div>
+      <div class="how-card-body">Your POS history is one input. But we also pull Texas State's academic calendar, game day schedules, local event data, and a 7-day weather forecast — combining them into a single demand score for each day of the coming week.</div>
+      <div class="how-signals">
+        <span class="signal-pill active">Academic calendar</span>
+        <span class="signal-pill active">Game days</span>
+        <span class="signal-pill active">Weather forecast</span>
+        <span class="signal-pill active">POS history</span>
+        <span class="signal-pill">Homecoming</span>
+        <span class="signal-pill">Spring Break</span>
+      </div>
+    </div>
+    <div class="how-card">
+      <div class="how-step">STEP 02</div>
+      <div class="how-card-title">We generate a precise order list — not a range, a number</div>
+      <div class="how-card-body">Finals week next week? Demand drops 45%. Homecoming Saturday? It spikes 1.85x. We output a specific recommended order: "Order 22 lbs of chicken breast. Order 6 heads of romaine." You review it, approve it, and it goes to your supplier.</div>
+      <div style="margin-top:16px; padding:14px; background:var(--bg3); border-radius:8px; font-family:'DM Mono',monospace; font-size:12px; color:var(--accent); line-height:2;">
+        Chicken breast → 22 lbs ↓ from 40<br>
+        Romaine → 6 heads ↓ from 14<br>
+        Buns → 180 units → normal week
+      </div>
+    </div>
+    <div class="how-card">
+      <div class="how-step">STEP 03</div>
+      <div class="how-card-title">We watch what you have and alert before it expires</div>
+      <div class="how-card-body">Staff log received inventory in seconds. The system calculates each item's use-by window and cross-references it against forecast demand. If romaine expires Thursday but demand drops Wednesday, you get an alert Tuesday morning — not Thursday night when it's already trash.</div>
+      <div style="margin-top:16px; display:flex; flex-direction:column; gap:6px;">
+        <div style="display:flex; align-items:center; gap:8px; font-size:13px; padding:8px 12px; background:rgba(34,201,122,0.08); border-radius:6px; border:1px solid rgba(34,201,122,0.2);">
+          <span style="color:var(--green);">●</span> Chicken breast — safe through Friday
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; font-size:13px; padding:8px 12px; background:var(--amber-dim); border-radius:6px; border:1px solid rgba(240,160,32,0.2);">
+          <span style="color:var(--amber);">●</span> Romaine — expires Thu. Demand drops Wed. Run a salad special Tue.
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; font-size:13px; padding:8px 12px; background:var(--red-dim); border-radius:6px; border:1px solid rgba(232,68,68,0.2);">
+          <span style="color:var(--red);">●</span> Ground beef (8 lbs) — expires tonight. Suggest burger special 5–8pm.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPARISON TABLE -->
+  <div style="margin-bottom:48px;">
+    <div style="font-size:13px; font-weight:500; color:var(--text2); margin-bottom:16px;">How we compare to existing tools</div>
+    <div style="overflow-x:auto;">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Capability</th>
+            <th class="us">Seasn</th>
+            <th>MarketMan</th>
+            <th>7shifts</th>
+            <th>Fourth / HotSchedules</th>
+            <th>Jolt</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="feature-name">Demand forecasting</td>
+            <td class="us-col"><span class="dot-yes">●</span></td>
+            <td><span class="dot-partial">◐</span></td>
+            <td><span class="dot-yes">●</span></td>
+            <td><span class="dot-yes">●</span></td>
+            <td><span class="dot-no">○</span></td>
+          </tr>
+          <tr>
+            <td class="feature-name">Expiry date tracking</td>
+            <td class="us-col"><span class="dot-yes">●</span></td>
+            <td><span class="dot-yes">●</span></td>
+            <td><span class="dot-no">○</span></td>
+            <td><span class="dot-yes">●</span></td>
+            <td><span class="dot-yes">●</span></td>
+          </tr>
+          <tr>
+            <td class="feature-name">Academic calendar signal</td>
+            <td class="us-col"><span class="dot-yes">●</span></td>
+            <td><span class="dot-no">○</span></td>
+            <td><span class="dot-no">○</span></td>
+            <td><span class="dot-no">○</span></td>
+            <td><span class="dot-no">○</span></td>
+          </tr>
+          <tr>
+            <td class="feature-name">Expiry vs demand conflict alert</td>
+            <td class="us-col"><span class="dot-yes">●</span></td>
+            <td><span class="dot-no">○</span></td>
+            <td><span class="dot-no">○</span></td>
+            <td><span class="dot-no">○</span></td>
+            <td><span class="dot-no">○</span></td>
+          </tr>
+          <tr>
+            <td class="feature-name">Local event spikes</td>
+            <td class="us-col"><span class="dot-yes">●</span></td>
+            <td><span class="dot-no">○</span></td>
+            <td><span class="dot-no">○</span></td>
+            <td><span class="dot-no">○</span></td>
+            <td><span class="dot-no">○</span></td>
+          </tr>
+          <tr>
+            <td class="feature-name">SMB pricing (&lt;$200/mo)</td>
+            <td class="us-col"><span class="dot-yes">●</span></td>
+            <td><span class="dot-yes">●</span></td>
+            <td><span class="dot-yes">●</span></td>
+            <td><span class="dot-no">○</span></td>
+            <td><span class="dot-yes">●</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="display:flex; gap:20px; margin-top:12px; font-size:12px; color:var(--text3);">
+      <span><span class="dot-yes">●</span> Full</span>
+      <span><span class="dot-partial">◐</span> Partial</span>
+      <span><span class="dot-no">○</span> Not available</span>
+    </div>
+  </div>
+</section>
+
+<!-- ROI CALCULATOR -->
+<section id="roi" style="background:var(--bg2); max-width:100%; padding-left:48px; padding-right:48px;">
+  <div style="max-width:1140px; margin:0 auto;">
+    <div class="section-label">03 — Your ROI</div>
+    <h2 class="section-title">What does your location bleed?</h2>
+    <p class="section-sub">Adjust the sliders to match your restaurant. See what Seasn saves you — and what you pay for it.</p>
+
+    <div class="roi-layout">
+      <div class="roi-inputs">
+        <div style="font-size:13px; font-weight:500; margin-bottom:24px; color:var(--text2); text-transform:uppercase; letter-spacing:0.08em;">Your location</div>
+
+        <div class="roi-input-group">
+          <div class="roi-input-label">
+            <span>Monthly food spend</span>
+            <span class="roi-input-val" id="food-val">$12,000</span>
+          </div>
+          <input type="range" id="food" min="4000" max="40000" step="500" value="12000" oninput="calcROI()">
+        </div>
+
+        <div class="roi-input-group">
+          <div class="roi-input-label">
+            <span>Monthly labor cost</span>
+            <span class="roi-input-val" id="labor-val">$18,000</span>
+          </div>
+          <input type="range" id="labor" min="5000" max="60000" step="500" value="18000" oninput="calcROI()">
+        </div>
+
+        <div class="roi-input-group">
+          <div class="roi-input-label">
+            <span>Estimated current waste rate</span>
+            <span class="roi-input-val" id="waste-val">18%</span>
+          </div>
+          <input type="range" id="waste" min="5" max="30" step="1" value="18" oninput="calcROI()">
+        </div>
+
+        <div class="roi-input-group" style="margin-bottom:0;">
+          <div class="roi-input-label">
+            <span>Labor scheduling inefficiency</span>
+            <span class="roi-input-val" id="labor-eff-val">12%</span>
+          </div>
+          <input type="range" id="laboreff" min="3" max="25" step="1" value="12" oninput="calcROI()">
+        </div>
+      </div>
+
+      <div class="roi-output">
+        <div style="font-size:13px; font-weight:500; color:var(--text2); text-transform:uppercase; letter-spacing:0.08em;">Monthly savings with Seasn</div>
+        <div class="roi-big" id="roi-total">$0</div>
+        <div class="roi-label">estimated monthly savings</div>
+
+        <div class="roi-breakdown">
+          <div class="roi-row">
+            <span class="roi-row-label">Food waste reduction (30%)</span>
+            <span class="roi-row-val pos" id="food-save">+$0</span>
+          </div>
+          <div class="roi-row">
+            <span class="roi-row-label">Labor efficiency gain (20%)</span>
+            <span class="roi-row-val pos" id="labor-save">+$0</span>
+          </div>
+          <div class="roi-row">
+            <span class="roi-row-label">Seasn Growth plan cost</span>
+            <span class="roi-row-val neg">-$149</span>
+          </div>
+          <div class="roi-row">
+            <span class="roi-row-label">Annual net savings</span>
+            <span class="roi-row-val neutral" id="annual-save">$0</span>
+          </div>
+          <div class="roi-row">
+            <span class="roi-row-label">Return on subscription</span>
+            <span class="roi-row-val pos" id="roi-mult">0x</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REVENUE PROJECTION -->
+<section id="revenueSection">
+  <div class="section-label">04 — The opportunity</div>
+  <h2 class="section-title">$4.2M ARR by month 36</h2>
+  <p class="section-sub">Same engine, new config file per city. Every Texas college town is 20 hours of setup and zero new infrastructure costs. Revenue compounds as markets expand and the model improves.</p>
+
+  <div class="chart-metrics">
+    <div class="chart-metric">
+      <div class="chart-metric-num" style="color:var(--text3);">Month 8</div>
+      <div style="font-size:20px; font-weight:500; margin:4px 0;">$1,341</div>
+      <div class="chart-metric-label">MRR · 9 customers · San Marcos</div>
+    </div>
+    <div class="chart-metric">
+      <div class="chart-metric-num" style="color:var(--amber);">Month 18</div>
+      <div style="font-size:20px; font-weight:500; margin:4px 0;">$52,150</div>
+      <div class="chart-metric-label">MRR · 350 customers · 12 cities</div>
+    </div>
+    <div class="chart-metric">
+      <div class="chart-metric-num" style="color:var(--accent);">Month 30</div>
+      <div style="font-size:20px; font-weight:500; margin:4px 0;">$238,000</div>
+      <div class="chart-metric-label">MRR · 1,600 customers · series A</div>
+    </div>
+    <div class="chart-metric">
+      <div class="chart-metric-num" style="color:var(--green);">Month 36</div>
+      <div style="font-size:20px; font-weight:500; margin:4px 0;">$350,000</div>
+      <div class="chart-metric-label">MRR · 2,350 customers · 15 cities</div>
+    </div>
+  </div>
+
+  <div class="chart-wrap">
+    <div style="display:flex; flex-wrap:wrap; gap:20px; margin-bottom:20px; font-size:12px; color:var(--text3);">
+      <span style="display:flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:2px;background:#22c97a;display:inline-block;"></span>Monthly recurring revenue</span>
+      <span style="display:flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:2px;background:#c8f060;display:inline-block;"></span>Active customers</span>
+    </div>
+    <div style="position:relative;width:100%;height:300px;">
+      <canvas id="revenueChart"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-label">05 — Pricing</div>
+  <h2 class="section-title">Simple, transparent, per location</h2>
+  <p class="section-sub">Priced to deliver ROI in the first two weeks. Every plan pays for itself before the end of month one.</p>
+
+  <div class="pricing-grid">
+    <div class="pricing-card">
+      <div class="pricing-tier">Starter</div>
+      <div class="pricing-num">$79</div>
+      <div class="pricing-period">/location/month</div>
+      <ul class="pricing-features">
+        <li>Seasonal demand forecast engine</li>
+        <li>Weekly order recommendations</li>
+        <li>Square POS integration</li>
+        <li>Email alerts and digest</li>
+        <li>Academic calendar signals</li>
+      </ul>
+      <a href="#ask" class="pricing-cta">Get started</a>
+    </div>
+
+    <div class="pricing-card featured">
+      <div class="pricing-badge">Most popular</div>
+      <div class="pricing-tier">Growth</div>
+      <div class="pricing-num">$149</div>
+      <div class="pricing-period">/location/month</div>
+      <ul class="pricing-features">
+        <li>Everything in Starter</li>
+        <li>Digital inventory + expiry tracking</li>
+        <li>Expiry vs demand conflict alerts</li>
+        <li>Specials engine (near-expiry revenue)</li>
+        <li>Toast + Clover POS</li>
+        <li>Local events database</li>
+        <li>Weather forecast signals</li>
+      </ul>
+      <a href="#ask" class="pricing-cta">Get started</a>
+    </div>
+
+    <div class="pricing-card">
+      <div class="pricing-tier">Pro</div>
+      <div class="pricing-num">$249</div>
+      <div class="pricing-period">/location/month</div>
+      <ul class="pricing-features">
+        <li>Everything in Growth</li>
+        <li>Multi-location dashboard</li>
+        <li>Supplier order automation</li>
+        <li>Custom market configuration</li>
+        <li>Dedicated onboarding support</li>
+        <li>Waste log and model retraining</li>
+      </ul>
+      <a href="#ask" class="pricing-cta">Get started</a>
+    </div>
+  </div>
+
+  <div style="margin-top:24px; background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:20px 28px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+    <div style="font-size:14px; color:var(--text2);">Every plan includes a 30-day free pilot. No setup fee. Cancel anytime.</div>
+    <div style="font-family:'DM Mono',monospace; font-size:13px; color:var(--accent);">Customer avg. ROI → 7.6x their subscription cost</div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="roadmap">
+  <div class="section-label">06 — Milestones</div>
+  <h2 class="section-title">From San Marcos to every seasonal market</h2>
+  <p class="section-sub">Built in stages. Each milestone de-risks the next. Texas is the proving ground — then any college town, beach town, or seasonal market in the country.</p>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:start;">
+    <div class="roadmap">
+      <div class="roadmap-item done">
+        <div class="roadmap-date">Now — Month 0</div>
+        <div class="roadmap-title">MVP in active development</div>
+        <div class="roadmap-body">Pilot customer relationship established in San Marcos. Square POS integration built. Seasonal forecast engine designed.</div>
+      </div>
+      <div class="roadmap-item active">
+        <div class="roadmap-date">Month 2</div>
+        <div class="roadmap-title">First paying customers</div>
+        <div class="roadmap-body">3 pilot restaurants live on Growth plan. First waste reduction data collected. Case study published.</div>
+        <div class="roadmap-metrics">
+          <span class="roadmap-metric">$447 MRR</span>
+          <span class="roadmap-metric">3 customers</span>
+        </div>
+      </div>
+      <div class="roadmap-item">
+        <div class="roadmap-date">Month 8</div>
+        <div class="roadmap-title">San Marcos market saturated</div>
+        <div class="roadmap-body">40–60 locations across restaurants and retail in San Marcos. Referral engine active. Expanding to Lubbock and Denton.</div>
+        <div class="roadmap-metrics">
+          <span class="roadmap-metric">$8,940 MRR</span>
+          <span class="roadmap-metric">60 customers</span>
+        </div>
+      </div>
+      <div class="roadmap-item">
+        <div class="roadmap-date">Month 18</div>
+        <div class="roadmap-title">12 Texas cities live</div>
+        <div class="roadmap-body">Texas Tech, UNT, Sam Houston State, Stephen F. Austin, and more. First full-time hire. Hiring pipeline active.</div>
+        <div class="roadmap-metrics">
+          <span class="roadmap-metric">$52,150 MRR</span>
+          <span class="roadmap-metric">350 customers</span>
+        </div>
+      </div>
+      <div class="roadmap-item">
+        <div class="roadmap-date">Month 36</div>
+        <div class="roadmap-title">Series A — national expansion</div>
+        <div class="roadmap-body">15+ cities. Tourist markets entering (Galveston, South Padre). $4.2M ARR. Series A raise targeting $3M.</div>
+        <div class="roadmap-metrics">
+          <span class="roadmap-metric">$350K MRR</span>
+          <span class="roadmap-metric">2,350 customers</span>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div style="background:var(--bg2); border:1px solid var(--border); border-radius:14px; padding:28px; margin-bottom:16px;">
+        <div style="font-size:13px; font-weight:500; margin-bottom:16px; color:var(--text2); text-transform:uppercase; letter-spacing:0.06em;">Why this can't easily be copied</div>
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div style="display:flex; gap:12px; align-items:flex-start;">
+            <div style="width:6px; height:6px; border-radius:50%; background:var(--accent); margin-top:6px; flex-shrink:0;"></div>
+            <div>
+              <div style="font-size:14px; font-weight:500; margin-bottom:3px;">Data network effects</div>
+              <div style="font-size:13px; color:var(--text2);">Every new San Marcos customer improves the forecast for every other San Marcos customer. A year-3 competitor starts with zero local data.</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:12px; align-items:flex-start;">
+            <div style="width:6px; height:6px; border-radius:50%; background:var(--accent); margin-top:6px; flex-shrink:0;"></div>
+            <div>
+              <div style="font-size:14px; font-weight:500; margin-bottom:3px;">Local knowledge accumulation</div>
+              <div style="font-size:13px; color:var(--text2);">Our event database is built through direct market research. It takes months per city and can't be scraped or auto-generated.</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:12px; align-items:flex-start;">
+            <div style="width:6px; height:6px; border-radius:50%; background:var(--accent); margin-top:6px; flex-shrink:0;"></div>
+            <div>
+              <div style="font-size:14px; font-weight:500; margin-bottom:3px;">High switching cost</div>
+              <div style="font-size:13px; color:var(--text2);">After 6 months, a customer's waste logs and seasonal baselines live in Seasn. Migration means starting from scratch mid-semester.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:var(--bg2); border:1px solid var(--border); border-radius:14px; padding:28px;">
+        <div style="font-size:13px; font-weight:500; margin-bottom:16px; color:var(--text2); text-transform:uppercase; letter-spacing:0.06em;">Market size</div>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border);">
+            <span style="font-size:13px; color:var(--text2);">TAM — US inventory management software</span>
+            <span style="font-family:'DM Mono',monospace; font-size:14px; color:var(--text);">$12.5B</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border);">
+            <span style="font-size:13px; color:var(--text2);">SAM — Seasonal markets (1,200 US towns)</span>
+            <span style="font-family:'DM Mono',monospace; font-size:14px; color:var(--text);">$1.8B</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0;">
+            <span style="font-size:13px; color:var(--text2);">SOM — Year 3 revenue target</span>
+            <span style="font-family:'DM Mono',monospace; font-size:14px; color:var(--accent);">$4.2M</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ASK -->
+<section id="ask">
+  <div id="ask-inner">
+    <div class="ask-grid">
+      <div class="ask-left">
+        <div class="section-label">07 — The ask</div>
+        <h2 class="section-title">$150,000 pre-seed to stop the bleed at scale</h2>
+        <p style="font-size:16px; color:var(--text2); line-height:1.7; margin-bottom:32px; font-weight:300;">Working MVP in active development. Pilot customer relationship established. First revenue within 60 days of funding. 18-month runway to 350 customers across 12 Texas college towns.</p>
+
+        <div style="display:flex; gap:20px; flex-wrap:wrap; margin-bottom:40px;">
+          <div style="text-align:center;">
+            <div style="font-family:'Instrument Serif',serif; font-size:40px; color:var(--accent);">10%</div>
+            <div style="font-size:12px; color:var(--text3);">Equity offered</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-family:'Instrument Serif',serif; font-size:40px; color:var(--green);">7.6x</div>
+            <div style="font-size:12px; color:var(--text3);">Customer ROI</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-family:'Instrument Serif',serif; font-size:40px; color:var(--text);">&lt;3%</div>
+            <div style="font-size:12px; color:var(--text3);">Target churn</div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:14px; flex-wrap:wrap;">
+          <a href="mailto:hello@seasn.io" class="btn-primary">Request a meeting</a>
+          <a href="#roi" class="btn-secondary">See your ROI first →</a>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:13px; font-weight:500; color:var(--text2); margin-bottom:20px; text-transform:uppercase; letter-spacing:0.06em;">Use of $150,000</div>
+        <div class="fund-breakdown">
+          <div>
+            <div class="fund-row" style="margin-bottom:6px;">
+              <span class="fund-pct">40%</span>
+              <span class="fund-label">Product development — contract engineering (6 months)</span>
+            </div>
+            <div class="fund-bar-wrap"><div class="fund-bar" style="width:40%;"></div></div>
+          </div>
+          <div>
+            <div class="fund-row" style="margin-bottom:6px;">
+              <span class="fund-pct">25%</span>
+              <span class="fund-label">Market expansion — 11 new city configurations</span>
+            </div>
+            <div class="fund-bar-wrap"><div class="fund-bar" style="width:25%;"></div></div>
+          </div>
+          <div>
+            <div class="fund-row" style="margin-bottom:6px;">
+              <span class="fund-pct">20%</span>
+              <span class="fund-label">Sales and customer onboarding</span>
+            </div>
+            <div class="fund-bar-wrap"><div class="fund-bar" style="width:20%;"></div></div>
+          </div>
+          <div>
+            <div class="fund-row" style="margin-bottom:6px;">
+              <span class="fund-pct">10%</span>
+              <span class="fund-label">Infrastructure, tooling, and legal</span>
+            </div>
+            <div class="fund-bar-wrap"><div class="fund-bar" style="width:10%;"></div></div>
+          </div>
+          <div>
+            <div class="fund-row" style="margin-bottom:6px;">
+              <span class="fund-pct">5%</span>
+              <span class="fund-label">Reserve and contingency</span>
+            </div>
+            <div class="fund-bar-wrap"><div class="fund-bar" style="width:5%;"></div></div>
+          </div>
+        </div>
+
+        <div style="margin-top:32px; padding:20px; background:var(--bg3); border-radius:10px; border:1px solid var(--border);">
+          <div style="font-size:13px; color:var(--text3); margin-bottom:8px;">Projected investor return at Series A (month 30)</div>
+          <div style="font-size:18px; font-weight:500;">$150K at 10% equity → $800K–$1.2M</div>
+          <div style="font-size:13px; color:var(--text3); margin-top:4px;">At 5–8x multiple on $8–12M Series A valuation</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Seasn</div>
+  <div class="footer-copy">© 2026 Seasn · San Marcos, TX · Built at Texas State University</div>
+</footer>
+
+<script>
+function calcROI() {
+  const food = parseInt(document.getElementById('food').value);
+  const labor = parseInt(document.getElementById('labor').value);
+  const waste = parseInt(document.getElementById('waste').value) / 100;
+  const laborEff = parseInt(document.getElementById('laboreff').value) / 100;
+
+  document.getElementById('food-val').textContent = '$' + food.toLocaleString();
+  document.getElementById('labor-val').textContent = '$' + labor.toLocaleString();
+  document.getElementById('waste-val').textContent = Math.round(waste * 100) + '%';
+  document.getElementById('labor-eff-val').textContent = Math.round(laborEff * 100) + '%';
+
+  const foodSave = Math.round(food * waste * 0.30);
+  const laborSave = Math.round(labor * laborEff * 0.20);
+  const total = foodSave + laborSave - 149;
+  const annual = total * 12;
+  const mult = (total / 149).toFixed(1);
+
+  document.getElementById('food-save').textContent = '+$' + foodSave.toLocaleString();
+  document.getElementById('labor-save').textContent = '+$' + laborSave.toLocaleString();
+  document.getElementById('roi-total').textContent = '$' + Math.max(0, total).toLocaleString();
+  document.getElementById('annual-save').textContent = '$' + annual.toLocaleString() + '/yr';
+  document.getElementById('roi-mult').textContent = mult + 'x';
+}
+
+calcROI();
+
+const months = ['M1','M3','M5','M8','M10','M12','M15','M18','M21','M24','M27','M30','M33','M36'];
+const mrr = [0, 0, 298, 1341, 3725, 8940, 22350, 52150, 82175, 119200, 178800, 238400, 298000, 350000];
+const custs = [0, 0, 2, 9, 25, 60, 150, 350, 551, 800, 1200, 1600, 2000, 2350];
+
+const ctx = document.getElementById('revenueChart').getContext('2d');
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: months,
+    datasets: [
+      {
+        label: 'MRR',
+        data: mrr,
+        backgroundColor: 'rgba(34,201,122,0.6)',
+        borderColor: '#22c97a',
+        borderWidth: 1,
+        borderRadius: 3,
+        yAxisID: 'y'
+      },
+      {
+        label: 'Customers',
+        data: custs,
+        type: 'line',
+        borderColor: '#c8f060',
+        backgroundColor: 'transparent',
+        pointBackgroundColor: '#c8f060',
+        pointRadius: 3,
+        tension: 0.4,
+        yAxisID: 'y1'
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#1a1a18',
+        borderColor: 'rgba(255,255,255,0.1)',
+        borderWidth: 1,
+        titleColor: '#9a9690',
+        bodyColor: '#f0ede6',
+        callbacks: {
+          label: ctx => ctx.datasetIndex === 0
+            ? ' $' + ctx.raw.toLocaleString() + ' MRR'
+            : ' ' + ctx.raw + ' customers'
+        }
+      }
+    },
+    scales: {
+      x: {
+        grid: { display: false },
+        ticks: { color: '#5a5752', font: { size: 11 } }
+      },
+      y: {
+        position: 'left',
+        grid: { color: 'rgba(255,255,255,0.04)' },
+        ticks: {
+          color: '#5a5752',
+          font: { size: 11 },
+          callback: v => v >= 1000 ? '$' + Math.round(v/1000) + 'K' : '$' + v
+        }
+      },
+      y1: {
+        position: 'right',
+        grid: { display: false },
+        ticks: { color: '#c8f060', font: { size: 11 } }
+      }
+    }
+  }
+});
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.opacity = '1';
+      e.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.bleed-card, .how-card, .pricing-card, .roadmap-item').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(20px)';
+  el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
